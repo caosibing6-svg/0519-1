@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegendAI - 开屏页</title>
+  <style>
+    :root {
+      --brand-blue: #4169E1;
+      --brand-purple: #8A2BE2;
+      --brand-gradient: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      --brand-gradient-r: linear-gradient(135deg, #8A2BE2 0%, #4169E1 100%);
+      --sidebar-bg: #0d0d1e;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #0d0d1e;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    
+    .splash-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    /* 顶部文字 */
+    .top-label {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    
+    /* 四角装饰 */
+    .corner {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border: 2px solid rgba(65,105,225,0.3);
+    }
+    .corner-tl { top: 20px; left: 20px; border-right: none; border-bottom: none; }
+    .corner-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+    .corner-br { bottom: 20px; right: 20px; border-left: none; border-top: none; }
+    
+    /* 动画网格背景 */
+    .grid-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(65,105,225,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(65,105,225,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridMove 20s linear infinite;
+    }
+    
+    @keyframes gridMove {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 60px); }
+    }
+    
+    /* 发光球 */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: float 8s ease-in-out infinite;
+    }
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: #4169E1;
+      top: -100px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+    .orb-2 {
+      width: 350px;
+      height: 350px;
+      background: #8A2BE2;
+      bottom: -80px;
+      right: -80px;
+      animation-delay: -4s;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, 30px) scale(1.1); }
+    }
+    
+    /* 浮动粒子 */
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 50%;
+      animation: particleFloat linear infinite;
+    }
+    
+    @keyframes particleFloat {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+    }
+    
+    /* Logo */
+    .logo-container {
+      position: relative;
+      z-index: 10;
+      margin-bottom: 32px;
+      animation: fadeInDown 1s ease-out;
+    }
+    
+    .logo-hexagon {
+      width: 120px;
+      height: 120px;
+    }
+    
+    .hexagon-path {
+      fill: url(#logoGradient);
+      filter: drop-shadow(0 0 20px rgba(65,105,225,0.5));
+    }
+    
+    .logo-letter {
+      fill: white;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+    }
+    
+    @keyframes fadeInDown {
+      0% { opacity: 0; transform: translateY(-30px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 品牌名 */
+    .brand-name {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      animation: fadeInUp 1s ease-out 0.2s both;
+    }
+    
+    /* 副标题 */
+    .subtitle {
+      font-size: 18px;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 8px;
+      animation: fadeInUp 1s ease-out 0.4s both;
+    }
+    
+    .subtitle-en {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 1px;
+      margin-bottom: 40px;
+      animation: fadeInUp 1s ease-out 0.5s both;
+    }
+    
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 分隔线 */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 48px;
+      animation: fadeIn 1s ease-out 0.6s both;
+    }
+    
+    .divider-line {
+      width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(65,105,225,0.6), transparent);
+    }
+    
+    .divider-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4169E1;
+    }
+    
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    
+    /* 按钮 */
+    .enter-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 40px;
+      background: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(65,105,225,0.4);
+      animation: fadeInUp 1s ease-out 0.8s both;
+    }
+    
+    .enter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(65,105,225,0.6);
+    }
+    
+    .enter-btn svg {
+      transition: transform 0.3s ease;
+    }
+    
+    .enter-btn:hover svg {
+      transform: translateX(4px);
+    }
+    
+    /* 版本号 */
+    .version {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.3);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash-container">
+    <!-- 顶部文字 -->
+    <div class="top-label">AI POWERED · ENTERPRISE · INTELLIGENT</div>
+    
+    <!-- 四角装饰 -->
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+    
+    <!-- 动画网格 -->
+    <div class="grid-bg"></div>
+    
+    <!-- 发光球 -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    
+    <!-- 浮动粒子 -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Logo -->
+    <div class="logo-container">
+      <svg class="logo-hexagon" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#4169E1"/>
+            <stop offset="100%" style="stop-color:#8A2BE2"/>
+          </linearGradient>
+        </defs>
+        <polygon class="hexagon-path" points="60,5 110,30 110,90 60,115 10,90 10,30"/>
+        <text class="logo-letter" x="60" y="72" text-anchor="middle" font-size="48">L</text>
+      </svg>
+    </div>
+    
+    <!-- 品牌名 -->
+    <h1 class="brand-name">LegendAI</h1>
+    
+    <!-- 副标题 -->
+    <p class="subtitle">大模型应用智能平台</p>
+    <p class="subtitle-en">Large Language Model Application Intelligence Platform</p>
+    
+    <!-- 分隔线 -->
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-dot"></div>
+      <div class="divider-dot"></div>
+      <div class="divider-line"></div>
+    </div>
+    
+    <!-- 进入按钮 -->
+    <button class="enter-btn" onclick="window.location.href='01-dashboard.html'">
+      进入后台管理系统
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </button>
+    
+    <!-- 版本号 -->
+    <div class="version">v2.4.1 · 2026</div>
+  </div>
+  
+  <script>
+    // 生成30个浮动粒子
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 30; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+      particle.style.animationDelay = (Math.random() * 10) + 's';
+      particle.style.width = (Math.random() * 4 + 2) + 'px';
+      particle.style.height = particle.style.width;
+      particlesContainer.appendChild(particle);
+    }
+  </script>
+</body>
+</html>

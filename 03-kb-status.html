@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegendAI - 知识库状态管理</title>
+  <style>
+    :root {
+      --brand-blue: #4169E1;
+      --brand-purple: #8A2BE2;
+      --brand-gradient: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      --brand-gradient-r: linear-gradient(135deg, #8A2BE2 0%, #4169E1 100%);
+      --brand-gradient-light: linear-gradient(135deg, rgba(65,105,225,0.10) 0%, rgba(138,43,226,0.10) 100%);
+      --sidebar-bg: #0d0d1e;
+      --sidebar-width: 240px;
+      --topbar-height: 56px;
+      --text-primary: #1a1a2e;
+      --text-secondary: #64748b;
+      --text-light: #94a3b8;
+      --bg-main: #f0f2f8;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(65,105,225,0.10);
+      --shadow-lg: 0 8px 32px rgba(65,105,225,0.15);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif; background: var(--bg-main); color: var(--text-primary); }
+    .layout { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 100; }
+    .logo { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .logo-text { font-size: 22px; font-weight: 700; background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; letter-spacing: 1px; }
+    .nav-section { padding: 16px 0; }
+    .nav-title { padding: 8px 24px; font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1.5px; }
+    .nav-item { display: flex; align-items: center; padding: 10px 24px; color: rgba(255,255,255,0.65); font-size: 14px; cursor: pointer; transition: var(--transition); position: relative; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .nav-item.active { color: #fff; background: rgba(65,105,225,0.25); }
+    .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--brand-gradient); border-radius: 0 2px 2px 0; }
+    .nav-item svg { width: 18px; height: 18px; margin-right: 10px; fill: currentColor; }
+    
+    /* Main */
+    .main { flex: 1; margin-left: var(--sidebar-width); min-height: 100vh; }
+    .topbar { height: var(--topbar-height); background: var(--bg-card); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .breadcrumb { font-size: 14px; color: var(--text-secondary); }
+    .breadcrumb span { color: var(--text-primary); font-weight: 500; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .search-box { display: flex; align-items: center; background: var(--bg-main); border-radius: var(--radius-sm); padding: 6px 12px; gap: 8px; }
+    .search-box input { border: none; background: transparent; outline: none; font-size: 13px; width: 180px; color: var(--text-primary); }
+    .search-box svg { width: 16px; height: 16px; fill: var(--text-light); }
+    .icon-btn { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; }
+    .icon-btn:hover { background: var(--bg-main); }
+    .icon-btn svg { width: 20px; height: 20px; fill: var(--text-secondary); }
+    .icon-btn .badge { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+    .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); transition: var(--transition); }
+    .user-info:hover { background: var(--bg-main); }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--brand-gradient); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; }
+    .user-name { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+    
+    /* Content */
+    .page-content { padding: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .page-title { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+    .btn { padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: var(--transition); border: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--brand-gradient); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn svg { width: 16px; height: 16px; fill: currentColor; }
+    
+    /* Main Grid */
+    .main-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; }
+    
+    /* Card */
+    .card { background: var(--bg-card); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+    .card-title svg { width: 18px; height: 18px; fill: var(--brand-blue); }
+    .card-body { padding: 20px; }
+    
+    /* Timeline */
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline::before { content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; background: var(--border-color); }
+    .timeline-item { position: relative; padding-bottom: 24px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot { position: absolute; left: -28px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg-card); border: 2px solid var(--border-color); }
+    .timeline-dot.current { background: var(--brand-gradient); border-color: var(--brand-blue); }
+    .timeline-dot.past { background: var(--bg-card); border-color: var(--text-light); }
+    .timeline-content { }
+    .timeline-version { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .timeline-version .tag { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+    .timeline-version .tag.current { background: rgba(65,105,225,0.1); color: var(--brand-blue); }
+    .timeline-version .tag.past { background: var(--bg-main); color: var(--text-light); }
+    .timeline-date { font-size: 12px; color: var(--text-light); margin-bottom: 6px; }
+    .timeline-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    
+    /* Chat Interface */
+    .chat-container { display: flex; flex-direction: column; height: 400px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .chat-message { max-width: 80%; padding: 12px 16px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.5; }
+    .chat-message.user { align-self: flex-end; background: var(--brand-gradient); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-message.assistant { align-self: flex-start; background: var(--bg-main); color: var(--text-primary); border-bottom-left-radius: 4px; }
+    .chat-message .meta { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+    .chat-input-area { padding: 12px 16px; border-top: 1px solid var(--border-color); display: flex; gap: 10px; }
+    .chat-input { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 13px; outline: none; resize: none; }
+    .chat-input:focus { border-color: var(--brand-blue); }
+    .chat-send { padding: 10px 20px; background: var(--brand-gradient); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; transition: var(--transition); }
+    .chat-send:hover { opacity: 0.9; }
+    
+    /* KB Info */
+    .kb-info { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kb-stat { padding: 16px; background: var(--bg-main); border-radius: var(--radius-sm); }
+    .kb-stat-label { font-size: 12px; color: var(--text-light); margin-bottom: 6px; }
+    .kb-stat-value { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+    .kb-stat-value span { font-size: 12px; color: var(--text-light); font-weight: 400; margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-text">LegendAI</div>
+        <div class="logo-sub">大模型应用智能平台</div>
+      </div>
+      <nav class="nav-section">
+        <div class="nav-title">知识库管理</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>控制台首页</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>文档处理</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 10H6v-2h8v2zm4-4H6v-2h12v2z"/></svg>知识库状态</div>
+      </nav>
+      <nav class="nav-section">
+        <div class="nav-title">应用编排</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Skills/插件广场</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>Prompt设计</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H7V5h10v14z"/></svg>流程编排</div>
+      </nav>
+      <nav class="nav-section">
+        <div class="nav-title">运营管理</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>智能体运营看板</div>
+      </nav>
+      <nav class="nav-section">
+        <div class="nav-title">系统设置</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>平台管理</div>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">知识库状态管理</div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="text" placeholder="搜索...">
+          </div>
+          <div class="icon-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span class="badge"></span>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">超</div>
+            <span class="user-name">超级管理员</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="page-header">
+          <div class="page-title">知识库状态管理</div>
+          <button class="btn btn-primary">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            新建版本
+          </button>
+        </div>
+        
+        <div class="main-grid">
+          <!-- Left: Version Timeline -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                版本记录
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot current"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-version">
+                      v2.4.0
+                      <span class="tag current">当前版本</span>
+                    </div>
+                    <div class="timeline-date">2024-05-19 10:30</div>
+                    <div class="timeline-desc">更新园区政策解读知识库，新增前海合作区最新优惠政策文档</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot past"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-version">v2.3.2</div>
+                    <div class="timeline-date">2024-05-15 14:20</div>
+                    <div class="timeline-desc">优化FAQ问答对配置，调整知识库检索参数</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot past"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-version">v2.3.1</div>
+                    <div class="timeline-date">2024-05-10 09:15</div>
+                    <div class="timeline-desc">修复文档解析兼容性问题，新增Markdown格式支持</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right: Chat Test -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+                版本对话测试体验
+              </div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color);">
+                <div class="kb-info" style="margin-bottom: 0;">
+                  <div class="kb-stat">
+                    <div class="kb-stat-label">知识库名称</div>
+                    <div class="kb-stat-value">园区服务知识库</div>
+                  </div>
+                  <div class="kb-stat">
+                    <div class="kb-stat-label">测试版本</div>
+                    <div class="kb-stat-value">v2.4.0 <span>(当前)</span></div>
+                  </div>
+                  <div class="kb-stat">
+                    <div class="kb-stat-label">文档数量</div>
+                    <div class="kb-stat-value">128 <span>个</span></div>
+                  </div>
+                  <div class="kb-stat">
+                    <div class="kb-stat-label">知识碎片</div>
+                    <div class="kb-stat-value">3,456 <span>条</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="chat-container">
+                <div class="chat-messages">
+                  <div class="chat-message user">
+                    前海注册公司有什么优惠政策？
+                    <div class="meta">10:30:25</div>
+                  </div>
+                  <div class="chat-message assistant">
+                    根据前海深港现代服务业合作区的最新政策，在前海注册的企业可享受以下优惠：
+
+1. **企业所得税优惠**：符合条件的企业减按15%的税率征收企业所得税
+2. **人才补贴**：高端人才和紧缺人才可享受个人所得税补贴
+3. **租金补贴**：符合条件的企业可申请办公场地租金补贴，最高可达实际租金的50%
+4. **跨境电商支持**：跨境电商企业可享受进出口税收优惠政策
+
+如需了解更详细的信息，建议咨询前海管理局相关部门。
+                    <div class="meta">10:30:28 · 来自知识库 v2.4.0</div>
+                  </div>
+                </div>
+                <div class="chat-input-area">
+                  <textarea class="chat-input" rows="1" placeholder="输入问题进行测试..."></textarea>
+                  <button class="chat-send">发送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

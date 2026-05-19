@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegendAI - 投诉建议管理</title>
+  <style>
+    :root {
+      --brand-blue: #4169E1;
+      --brand-purple: #8A2BE2;
+      --brand-gradient: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      --brand-gradient-r: linear-gradient(135deg, #8A2BE2 0%, #4169E1 100%);
+      --brand-gradient-light: linear-gradient(135deg, rgba(65,105,225,0.10) 0%, rgba(138,43,226,0.10) 100%);
+      --sidebar-bg: #0d0d1e;
+      --sidebar-width: 240px;
+      --topbar-height: 56px;
+      --text-primary: #1a1a2e;
+      --text-secondary: #64748b;
+      --text-light: #94a3b8;
+      --bg-main: #f0f2f8;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(65,105,225,0.10);
+      --shadow-lg: 0 8px 32px rgba(65,105,225,0.15);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); }
+    .layout { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); color: #fff; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+    .sidebar-logo { padding: 20px; font-size: 18px; font-weight: 700; background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-nav { padding: 16px 0; }
+    .nav-group { margin-bottom: 8px; }
+    .nav-group-title { padding: 8px 20px; font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+    .nav-item { display: flex; align-items: center; padding: 10px 20px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; transition: var(--transition); cursor: pointer; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .nav-item.active { background: var(--brand-gradient); color: #fff; }
+    .nav-item svg { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; }
+    
+    /* Main */
+    .main { flex: 1; margin-left: var(--sidebar-width); }
+    .topbar { height: var(--topbar-height); background: var(--bg-card); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .topbar-title { font-size: 16px; font-weight: 600; }
+    
+    .content { padding: 24px; }
+    .page-title { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+    
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
+    .stat-card { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); }
+    .stat-icon { width: 48px; height: 48px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .stat-icon svg { width: 24px; height: 24px; color: #fff; }
+    .stat-icon.pending { background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%); }
+    .stat-icon.processing { background: linear-gradient(135deg, var(--info) 0%, #2563eb 100%); }
+    .stat-icon.resolved { background: linear-gradient(135deg, var(--success) 0%, #059669 100%); }
+    .stat-icon.satisfaction { background: var(--brand-gradient); }
+    .stat-value { font-size: 32px; font-weight: 700; margin-bottom: 4px; }
+    .stat-value.purple { background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 14px; color: var(--text-secondary); }
+    
+    /* Section Card */
+    .section-card { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-sm); }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .section-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .section-title svg { width: 20px; height: 20px; color: var(--brand-purple); }
+    
+    /* Search Bar */
+    .search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+    .search-input { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 14px; }
+    .search-input:focus { outline: none; border-color: var(--brand-blue); }
+    .filter-select { padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 14px; min-width: 120px; }
+    .search-btn { padding: 10px 20px; background: var(--brand-gradient); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; transition: var(--transition); }
+    .search-btn:hover { opacity: 0.9; }
+    
+    /* Table */
+    .table-wrapper { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    th { font-size: 13px; font-weight: 600; color: var(--text-secondary); background: var(--bg-main); }
+    td { font-size: 14px; }
+    tr:hover td { background: var(--brand-gradient-light); }
+    .complaint-content { max-width: 300px; }
+    .complaint-title { font-weight: 500; }
+    .complaint-time { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+    
+    /* Status Badge */
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    .badge.pending { background: rgba(245,158,11,0.15); color: var(--warning); }
+    .badge.processing { background: rgba(59,130,246,0.15); color: var(--info); }
+    .badge.resolved { background: rgba(16,185,129,0.15); color: var(--success); }
+    
+    /* Action Buttons */
+    .action-btn { padding: 6px 12px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: var(--transition); margin-right: 6px; }
+    .action-btn.view { background: var(--brand-gradient-light); border: 1px solid var(--brand-blue); color: var(--brand-blue); }
+    .action-btn.reply { background: var(--brand-gradient); border: none; color: #fff; }
+    .action-btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">LegendAI</div>
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-title">工作台</div>
+          <a href="01-dashboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            数据概览
+          </a>
+          <a href="02-doc-process.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            文档处理
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">知识库</div>
+          <a href="03-kb-status.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            知识库状态
+          </a>
+          <a href="04-skills-plaza.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            技能广场
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">编排</div>
+          <a href="05-prompt-design.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            Prompt设计
+          </a>
+          <a href="06-flow-build.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+            流程编排
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">应用</div>
+          <a href="07-app-config.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            应用配置
+          </a>
+          <a href="08-ai-eval.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+            AI效果评测
+          </a>
+          <a href="09-photo-recog.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            拍照识图
+          </a>
+          <a href="10-activity-cfg.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            活动配置
+          </a>
+          <a href="11-complaint.html" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            投诉建议
+          </a>
+          <a href="12-smart-tour.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,11 22,2 13,21 11,13 3,11"/></svg>
+            智能导览
+          </a>
+        </div>
+      </nav>
+    </aside>
+    
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-title">投诉建议管理</div>
+      </div>
+      
+      <div class="content">
+        <h1 class="page-title">投诉建议管理</h1>
+        
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon pending">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="stat-value" style="color:var(--warning);">4</div>
+            <div class="stat-label">待处理</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon processing">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,4 23,10 17,10"/><polyline points="1,20 1,14 7,14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </div>
+            <div class="stat-value" style="color:var(--info);">7</div>
+            <div class="stat-label">处理中</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon resolved">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+            </div>
+            <div class="stat-value" style="color:var(--success);">56</div>
+            <div class="stat-label">已解决</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon satisfaction">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </div>
+            <div class="stat-value purple">89%</div>
+            <div class="stat-label">满意度</div>
+          </div>
+        </div>
+        
+        <!-- 投诉建议列表 -->
+        <div class="section-card">
+          <div class="section-header">
+            <h2 class="section-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              投诉建议列表
+            </h2>
+          </div>
+          
+          <!-- 搜索筛选 -->
+          <div class="search-bar">
+            <input type="text" class="search-input" placeholder="搜索投诉建议内容...">
+            <select class="filter-select">
+              <option>全部状态</option>
+              <option>待处理</option>
+              <option>处理中</option>
+              <option>已解决</option>
+            </select>
+            <select class="filter-select">
+              <option>全部类型</option>
+              <option>投诉</option>
+              <option>建议</option>
+            </select>
+            <button class="search-btn">搜索</button>
+          </div>
+          
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>类型</th>
+                  <th>内容</th>
+                  <th>提交人</th>
+                  <th>提交时间</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge pending">投诉</span></td>
+                  <td>
+                    <div class="complaint-content">
+                      <div class="complaint-title">导览路线推荐不准确</div>
+                      <div class="complaint-time">2024-05-19 14:30</div>
+                    </div>
+                  </td>
+                  <td>张三</td>
+                  <td>2024-05-19 14:30</td>
+                  <td><span class="badge pending">待处理</span></td>
+                  <td>
+                    <button class="action-btn view">查看</button>
+                    <button class="action-btn reply">回复</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="badge processing" style="background:rgba(59,130,246,0.15);color:var(--info);">建议</span></td>
+                  <td>
+                    <div class="complaint-content">
+                      <div class="complaint-title">建议增加多语言功能</div>
+                      <div class="complaint-time">2024-05-18 10:15</div>
+                    </div>
+                  </td>
+                  <td>李四</td>
+                  <td>2024-05-18 10:15</td>
+                  <td><span class="badge processing">处理中</span></td>
+                  <td>
+                    <button class="action-btn view">查看</button>
+                    <button class="action-btn reply">回复</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="badge resolved">咨询</span></td>
+                  <td>
+                    <div class="complaint-content">
+                      <div class="complaint-title">预约导览时间段</div>
+                      <div class="complaint-time">2024-05-17 16:45</div>
+                    </div>
+                  </td>
+                  <td>王五</td>
+                  <td>2024-05-17 16:45</td>
+                  <td><span class="badge resolved">已解决</span></td>
+                  <td>
+                    <button class="action-btn view">查看</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

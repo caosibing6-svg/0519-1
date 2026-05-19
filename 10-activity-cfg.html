@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegendAI - 活动配置</title>
+  <style>
+    :root {
+      --brand-blue: #4169E1;
+      --brand-purple: #8A2BE2;
+      --brand-gradient: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      --brand-gradient-r: linear-gradient(135deg, #8A2BE2 0%, #4169E1 100%);
+      --brand-gradient-light: linear-gradient(135deg, rgba(65,105,225,0.10) 0%, rgba(138,43,226,0.10) 100%);
+      --sidebar-bg: #0d0d1e;
+      --sidebar-width: 240px;
+      --topbar-height: 56px;
+      --text-primary: #1a1a2e;
+      --text-secondary: #64748b;
+      --text-light: #94a3b8;
+      --bg-main: #f0f2f8;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(65,105,225,0.10);
+      --shadow-lg: 0 8px 32px rgba(65,105,225,0.15);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-main); color: var(--text-primary); }
+    .layout { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); color: #fff; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; }
+    .sidebar-logo { padding: 20px; font-size: 18px; font-weight: 700; background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-nav { padding: 16px 0; }
+    .nav-group { margin-bottom: 8px; }
+    .nav-group-title { padding: 8px 20px; font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+    .nav-item { display: flex; align-items: center; padding: 10px 20px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; transition: var(--transition); cursor: pointer; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .nav-item.active { background: var(--brand-gradient); color: #fff; }
+    .nav-item svg { width: 18px; height: 18px; margin-right: 10px; flex-shrink: 0; }
+    
+    /* Main */
+    .main { flex: 1; margin-left: var(--sidebar-width); }
+    .topbar { height: var(--topbar-height); background: var(--bg-card); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .topbar-title { font-size: 16px; font-weight: 600; }
+    .topbar-actions { display: flex; gap: 12px; }
+    .topbar-btn { padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); font-size: 14px; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 6px; }
+    .topbar-btn:hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+    .topbar-btn.primary { background: var(--brand-gradient); color: #fff; border: none; }
+    .topbar-btn.primary:hover { opacity: 0.9; }
+    
+    .content { padding: 24px; }
+    .page-title { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+    
+    /* Header Actions */
+    .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .filter-tabs { display: flex; gap: 8px; }
+    .filter-tab { padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-card); font-size: 14px; cursor: pointer; transition: var(--transition); }
+    .filter-tab:hover { border-color: var(--brand-blue); }
+    .filter-tab.active { background: var(--brand-gradient); color: #fff; border-color: transparent; }
+    
+    /* Activity Cards */
+    .activity-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .activity-card { background: var(--bg-card); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); transition: var(--transition); }
+    .activity-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .activity-header { height: 120px; background: var(--brand-gradient); display: flex; align-items: center; justify-content: center; position: relative; }
+    .activity-header svg { width: 48px; height: 48px; color: rgba(255,255,255,0.8); }
+    .activity-header.offline { background: var(--text-secondary); }
+    .activity-header.ended { background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); }
+    .activity-badge { position: absolute; top: 12px; right: 12px; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #fff; }
+    .activity-badge.running { background: rgba(16,185,129,0.9); }
+    .activity-badge.pending { background: rgba(245,158,11,0.9); }
+    .activity-badge.ended { background: rgba(107,114,128,0.9); }
+    
+    .activity-body { padding: 20px; }
+    .activity-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .activity-date { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .activity-date svg { width: 14px; height: 14px; }
+    .activity-type { display: inline-block; padding: 4px 10px; background: var(--brand-gradient-light); color: var(--brand-purple); border-radius: 20px; font-size: 12px; margin-bottom: 16px; }
+    
+    .activity-stats { display: flex; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--border-color); }
+    .activity-stat { text-align: center; }
+    .activity-stat-value { font-size: 18px; font-weight: 700; color: var(--brand-purple); }
+    .activity-stat-label { font-size: 12px; color: var(--text-light); }
+    
+    .activity-progress { margin-top: 12px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+    .progress-bar { height: 8px; background: var(--border-color); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--brand-gradient); border-radius: 4px; transition: width 0.3s ease; }
+    
+    .activity-actions { display: flex; gap: 8px; margin-top: 16px; }
+    .activity-actions button { flex: 1; padding: 10px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: var(--transition); }
+    .activity-actions .btn-primary { background: var(--brand-gradient); color: #fff; border: none; }
+    .activity-actions .btn-primary:hover { opacity: 0.9; }
+    .activity-actions .btn-secondary { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); }
+    .activity-actions .btn-secondary:hover { border-color: var(--brand-blue); color: var(--brand-blue); }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">LegendAI</div>
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-title">工作台</div>
+          <a href="01-dashboard.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            数据概览
+          </a>
+          <a href="02-doc-process.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            文档处理
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">知识库</div>
+          <a href="03-kb-status.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            知识库状态
+          </a>
+          <a href="04-skills-plaza.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>
+            技能广场
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">编排</div>
+          <a href="05-prompt-design.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+            Prompt设计
+          </a>
+          <a href="06-flow-build.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+            流程编排
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-title">应用</div>
+          <a href="07-app-config.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            应用配置
+          </a>
+          <a href="08-ai-eval.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+            AI效果评测
+          </a>
+          <a href="09-photo-recog.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            拍照识图
+          </a>
+          <a href="10-activity-cfg.html" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            活动配置
+          </a>
+          <a href="11-complaint.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            投诉建议
+          </a>
+          <a href="12-smart-tour.html" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,11 22,2 13,21 11,13 3,11"/></svg>
+            智能导览
+          </a>
+        </div>
+      </nav>
+    </aside>
+    
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-title">活动配置</div>
+        <div class="topbar-actions">
+          <button class="topbar-btn primary">+ 创建新活动</button>
+        </div>
+      </div>
+      
+      <div class="content">
+        <h1 class="page-title">活动配置</h1>
+        
+        <!-- 过滤标签 -->
+        <div class="header-actions">
+          <div class="filter-tabs">
+            <button class="filter-tab active">全部</button>
+            <button class="filter-tab">进行中</button>
+            <button class="filter-tab">已结束</button>
+            <button class="filter-tab">待上线</button>
+          </div>
+        </div>
+        
+        <!-- 活动卡片 -->
+        <div class="activity-grid">
+          <!-- 活动卡片1 - 进行中 -->
+          <div class="activity-card">
+            <div class="activity-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,11 22,2 13,21 11,13 3,11"/></svg>
+              <span class="activity-badge running">进行中</span>
+            </div>
+            <div class="activity-body">
+              <h3 class="activity-title">前海科技创新周</h3>
+              <div class="activity-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                5.20 - 5.26
+              </div>
+              <span class="activity-type">AI导览</span>
+              <div class="activity-stats">
+                <div class="activity-stat">
+                  <div class="activity-stat-value">328</div>
+                  <div class="activity-stat-label">参与人数</div>
+                </div>
+                <div class="activity-stat">
+                  <div class="activity-stat-value">65%</div>
+                  <div class="activity-stat-label">进度</div>
+                </div>
+              </div>
+              <div class="activity-progress">
+                <div class="progress-header">
+                  <span>活动进度</span>
+                  <span>65%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+              </div>
+              <div class="activity-actions">
+                <button class="btn-primary">管理</button>
+                <button class="btn-secondary">详情</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 活动卡片2 - 待上线 -->
+          <div class="activity-card">
+            <div class="activity-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span class="activity-badge pending">待上线</span>
+            </div>
+            <div class="activity-body">
+              <h3 class="activity-title">企业政策宣讲会</h3>
+              <div class="activity-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                6.01
+              </div>
+              <span class="activity-type">AI问答</span>
+              <div class="activity-stats">
+                <div class="activity-stat">
+                  <div class="activity-stat-value">47</div>
+                  <div class="activity-stat-label">预约人数</div>
+                </div>
+                <div class="activity-stat">
+                  <div class="activity-stat-value">23%</div>
+                  <div class="activity-stat-label">预约率</div>
+                </div>
+              </div>
+              <div class="activity-progress">
+                <div class="progress-header">
+                  <span>预约进度</span>
+                  <span>23%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:23%"></div></div>
+              </div>
+              <div class="activity-actions">
+                <button class="btn-primary">管理</button>
+                <button class="btn-secondary">详情</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 活动卡片3 - 已结束 -->
+          <div class="activity-card">
+            <div class="activity-header ended">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span class="activity-badge ended">已结束</span>
+            </div>
+            <div class="activity-body">
+              <h3 class="activity-title">人才政策开放日</h3>
+              <div class="activity-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                5.10 - 5.12
+              </div>
+              <span class="activity-type">智能讲解</span>
+              <div class="activity-stats">
+                <div class="activity-stat">
+                  <div class="activity-stat-value">412</div>
+                  <div class="activity-stat-label">参与人数</div>
+                </div>
+                <div class="activity-stat">
+                  <div class="activity-stat-value">100%</div>
+                  <div class="activity-stat-label">完成度</div>
+                </div>
+              </div>
+              <div class="activity-progress">
+                <div class="progress-header">
+                  <span>完成进度</span>
+                  <span>100%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+              </div>
+              <div class="activity-actions">
+                <button class="btn-primary">查看报告</button>
+                <button class="btn-secondary">复盘</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

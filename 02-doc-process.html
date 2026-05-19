@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegendAI - 文档处理</title>
+  <style>
+    :root {
+      --brand-blue: #4169E1;
+      --brand-purple: #8A2BE2;
+      --brand-gradient: linear-gradient(135deg, #4169E1 0%, #8A2BE2 100%);
+      --brand-gradient-r: linear-gradient(135deg, #8A2BE2 0%, #4169E1 100%);
+      --brand-gradient-light: linear-gradient(135deg, rgba(65,105,225,0.10) 0%, rgba(138,43,226,0.10) 100%);
+      --sidebar-bg: #0d0d1e;
+      --sidebar-width: 240px;
+      --topbar-height: 56px;
+      --text-primary: #1a1a2e;
+      --text-secondary: #64748b;
+      --text-light: #94a3b8;
+      --bg-main: #f0f2f8;
+      --bg-card: #ffffff;
+      --border-color: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #3b82f6;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(65,105,225,0.10);
+      --shadow-lg: 0 8px 32px rgba(65,105,225,0.15);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif; background: var(--bg-main); color: var(--text-primary); }
+    .layout { display: flex; min-height: 100vh; }
+    
+    /* Sidebar */
+    .sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); position: fixed; top: 0; left: 0; height: 100vh; overflow-y: auto; z-index: 100; }
+    .logo { padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .logo-text { font-size: 22px; font-weight: 700; background: var(--brand-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; letter-spacing: 1px; }
+    .nav-section { padding: 16px 0; }
+    .nav-title { padding: 8px 24px; font-size: 11px; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 1.5px; }
+    .nav-item { display: flex; align-items: center; padding: 10px 24px; color: rgba(255,255,255,0.65); font-size: 14px; cursor: pointer; transition: var(--transition); position: relative; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .nav-item.active { color: #fff; background: rgba(65,105,225,0.25); }
+    .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--brand-gradient); border-radius: 0 2px 2px 0; }
+    .nav-item svg { width: 18px; height: 18px; margin-right: 10px; fill: currentColor; }
+    
+    /* Main */
+    .main { flex: 1; margin-left: var(--sidebar-width); min-height: 100vh; }
+    .topbar { height: var(--topbar-height); background: var(--bg-card); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; padding: 0 24px; position: sticky; top: 0; z-index: 50; }
+    .breadcrumb { font-size: 14px; color: var(--text-secondary); }
+    .breadcrumb span { color: var(--text-primary); font-weight: 500; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .search-box { display: flex; align-items: center; background: var(--bg-main); border-radius: var(--radius-sm); padding: 6px 12px; gap: 8px; }
+    .search-box input { border: none; background: transparent; outline: none; font-size: 13px; width: 180px; color: var(--text-primary); }
+    .search-box svg { width: 16px; height: 16px; fill: var(--text-light); }
+    .icon-btn { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); position: relative; }
+    .icon-btn:hover { background: var(--bg-main); }
+    .icon-btn svg { width: 20px; height: 20px; fill: var(--text-secondary); }
+    .icon-btn .badge { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+    .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 4px 8px; border-radius: var(--radius-sm); transition: var(--transition); }
+    .user-info:hover { background: var(--bg-main); }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--brand-gradient); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; }
+    .user-name { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+    
+    /* Content */
+    .page-content { padding: 24px; }
+    .page-title { font-size: 20px; font-weight: 600; color: var(--text-primary); margin-bottom: 20px; }
+    
+    /* Tabs */
+    .tabs-container { background: var(--bg-card); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .tabs-header { display: flex; border-bottom: 1px solid var(--border-color); background: var(--bg-main); }
+    .tab-btn { padding: 14px 24px; font-size: 14px; color: var(--text-secondary); cursor: pointer; border: none; background: transparent; transition: var(--transition); position: relative; }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active { color: var(--brand-blue); background: var(--bg-card); font-weight: 500; }
+    .tab-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--brand-gradient); }
+    .tab-content { padding: 24px; display: none; }
+    .tab-content.active { display: block; }
+    
+    /* Tab Toolbar */
+    .tab-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .tab-toolbar-left { display: flex; gap: 12px; align-items: center; }
+    .search-input { padding: 8px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 13px; width: 240px; outline: none; transition: var(--transition); }
+    .search-input:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(65,105,225,0.1); }
+    .btn { padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; transition: var(--transition); border: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-primary { background: var(--brand-gradient); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-main); color: var(--text-primary); border: 1px solid var(--border-color); }
+    .btn-secondary:hover { background: var(--border-color); }
+    .btn svg { width: 16px; height: 16px; fill: currentColor; }
+    
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 12px 16px; background: var(--bg-main); font-size: 13px; font-weight: 500; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+    .data-table td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: rgba(65,105,225,0.03); }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+    .status-badge.active { background: rgba(16,185,129,0.1); color: var(--success); }
+    .status-badge.inactive { background: rgba(100,116,139,0.1); color: var(--text-secondary); }
+    .action-link { color: var(--brand-blue); cursor: pointer; margin-right: 12px; }
+    .action-link:hover { text-decoration: underline; }
+    
+    /* Upload Area */
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .upload-zone { border: 2px dashed var(--border-color); border-radius: var(--radius-md); padding: 40px; text-align: center; transition: var(--transition); cursor: pointer; }
+    .upload-zone:hover { border-color: var(--brand-blue); background: rgba(65,105,225,0.03); }
+    .upload-zone svg { width: 48px; height: 48px; fill: var(--text-light); margin-bottom: 16px; }
+    .upload-zone .title { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+    .upload-zone .sub { font-size: 12px; color: var(--text-light); }
+    .upload-zone .sub span { color: var(--brand-blue); }
+    
+    /* Config Form */
+    .config-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; }
+    .config-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-select { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 13px; outline: none; background: var(--bg-card); }
+    .form-select:focus { border-color: var(--brand-blue); }
+    .form-input { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 13px; outline: none; }
+    .form-input:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 3px rgba(65,105,225,0.1); }
+    .form-slider { display: flex; align-items: center; gap: 12px; }
+    .slider { -webkit-appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--bg-main); outline: none; }
+    .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--brand-gradient); cursor: pointer; }
+    .slider-value { min-width: 40px; font-size: 13px; color: var(--text-secondary); }
+    
+    /* URL Form */
+    .url-form { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 20px; }
+    
+    /* Media Grid */
+    .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .media-item { aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; background: var(--bg-main); display: flex; flex-direction: column; }
+    .media-preview { flex: 1; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; }
+    .media-preview svg { width: 32px; height: 32px; fill: var(--text-light); }
+    .media-info { padding: 10px; background: var(--bg-card); border-top: 1px solid var(--border-color); }
+    .media-name { font-size: 12px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .media-meta { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-text">LegendAI</div>
+        <div class="logo-sub">大模型应用智能平台</div>
+      </div>
+      <nav class="nav-section">
+        <div class="nav-title">知识库管理</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>控制台首页</div>
+        <div class="nav-item active"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>文档处理</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 10H6v-2h8v2zm4-4H6v-2h12v2z"/></svg>知识库状态</div>
+      </nav>
+      <nav class="nav-section">
+        <div class="nav-title">应用编排</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Skills/插件广场</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>Prompt设计</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H7V5h10v14z"/></svg>流程编排</div>
+      </nav>
+      <nav class="nav-section">
+        <div class="nav-title">运营管理</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>智能体运营看板</div>
+      </nav>
+      <nav class="nav-section">
+        <div class="nav-title">系统设置</div>
+        <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>平台管理</div>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb">文档处理</div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input type="text" placeholder="搜索...">
+          </div>
+          <div class="icon-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            <span class="badge"></span>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">超</div>
+            <span class="user-name">超级管理员</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="page-title">文档处理</div>
+        <div class="tabs-container">
+          <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab('faq')">常见问题配置</button>
+            <button class="tab-btn" onclick="switchTab('qa')">QA问答对配置</button>
+            <button class="tab-btn" onclick="switchTab('upload')">本地文档上传</button>
+            <button class="tab-btn" onclick="switchTab('url')">网页链接上传</button>
+            <button class="tab-btn" onclick="switchTab('media')">图片/视频素材库</button>
+          </div>
+          
+          <!-- FAQ Tab -->
+          <div id="tab-faq" class="tab-content active">
+            <div class="tab-toolbar">
+              <div class="tab-toolbar-left">
+                <input type="text" class="search-input" placeholder="搜索常见问题...">
+                <button class="btn btn-primary">
+                  <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                  新增FAQ
+                </button>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>问题</th>
+                  <th>分类</th>
+                  <th>创建时间</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>如何办理营业执照？</td>
+                  <td>工商注册</td>
+                  <td>2024-05-10</td>
+                  <td><span class="status-badge active">已启用</span></td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+                <tr>
+                  <td>前海注册公司有什么优惠政策？</td>
+                  <td>政策咨询</td>
+                  <td>2024-05-12</td>
+                  <td><span class="status-badge active">已启用</span></td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+                <tr>
+                  <td>如何申请人才补贴？</td>
+                  <td>人才服务</td>
+                  <td>2024-05-15</td>
+                  <td><span class="status-badge active">已启用</span></td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+                <tr>
+                  <td>园区停车如何收费？</td>
+                  <td>物业服务</td>
+                  <td>2024-05-18</td>
+                  <td><span class="status-badge inactive">已禁用</span></td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- QA Tab -->
+          <div id="tab-qa" class="tab-content">
+            <div class="tab-toolbar">
+              <div class="tab-toolbar-left">
+                <input type="text" class="search-input" placeholder="搜索问答对...">
+                <button class="btn btn-secondary">
+                  <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                  批量导入
+                </button>
+                <button class="btn btn-primary">
+                  <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                  新增QA对
+                </button>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>问题</th>
+                  <th>答案</th>
+                  <th>知识库</th>
+                  <th>更新时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>入驻流程是怎样的？</td>
+                  <td>您好，入驻流程包括：提交申请→资质审核→签署合同→缴纳费用→完成入驻。整个流程约需5-7个工作日。</td>
+                  <td>园区服务指南</td>
+                  <td>2024-05-16</td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+                <tr>
+                  <td>办公场地租金多少？</td>
+                  <td>租金根据楼层、面积和装修标准有所不同。标准办公区约80-120元/月/平方米，精装修约120-180元/月/平方米。</td>
+                  <td>场地租赁手册</td>
+                  <td>2024-05-17</td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+                <tr>
+                  <td>物业费包含哪些服务？</td>
+                  <td>物业费包含：公共区域保洁、绿化养护、安保服务、电梯维护、公共设施维修等基础物业服务。</td>
+                  <td>物业服务说明</td>
+                  <td>2024-05-18</td>
+                  <td><span class="action-link">编辑</span><span class="action-link">删除</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Upload Tab -->
+          <div id="tab-upload" class="tab-content">
+            <div class="upload-grid">
+              <div class="upload-zone">
+                <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                <div class="title">点击或拖拽文件到此处上传</div>
+                <div class="sub">支持 PDF、Word、TXT、Markdown 格式<br>单文件不超过 50MB</div>
+              </div>
+              <div class="config-card">
+                <div class="config-title">解析配置</div>
+                <div class="form-group">
+                  <label class="form-label">切分策略</label>
+                  <select class="form-select">
+                    <option>智能语义切分</option>
+                    <option>固定长度切分</option>
+                    <option>段落切分</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Chunk 大小</label>
+                  <div class="form-slider">
+                    <input type="range" class="slider" min="100" max="1000" value="500">
+                    <span class="slider-value">500</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">向量模型</label>
+                  <select class="form-select">
+                    <option>text-embedding-ada-002</option>
+                    <option>text-embedding-3-small</option>
+                    <option>text-embedding-3-large</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">目标知识库</label>
+                  <select class="form-select">
+                    <option>园区服务知识库</option>
+                    <option>产品手册知识库</option>
+                    <option>内部文档知识库</option>
+                  </select>
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 8px;">开始解析</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- URL Tab -->
+          <div id="tab-url" class="tab-content">
+            <div class="url-form">
+              <input type="text" class="form-input" placeholder="请输入网页URL，例如：https://example.com/page">
+              <div class="form-slider" style="width: 200px;">
+                <span style="font-size: 13px; color: var(--text-secondary);">抓取深度：</span>
+                <input type="range" class="slider" min="1" max="5" value="2" style="flex: 1;">
+                <span class="slider-value">2</span>
+              </div>
+              <button class="btn btn-primary">开始抓取</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>URL</th>
+                  <th>页面标题</th>
+                  <th>抓取时间</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">https://qh.sz.gov.cn/policy...</td>
+                  <td>前海深港现代服务业合作区优惠政策</td>
+                  <td>2024-05-19 10:30</td>
+                  <td><span class="status-badge active">已完成</span></td>
+                  <td><span class="action-link">查看</span><span class="action-link">删除</span></td>
+                </tr>
+                <tr>
+                  <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">https://www.sz.gov.cn/...</td>
+                  <td>深圳市商事主体登记</td>
+                  <td>2024-05-19 09:15</td>
+                  <td><span class="status-badge active">已完成</span></td>
+                  <td><span class="action-link">查看</span><span class="action-link">删除</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- Media Tab -->
+          <div id="tab-media" class="tab-content">
+            <div class="tab-toolbar" style="margin-bottom: 20px;">
+              <div class="tab-toolbar-left">
+                <button class="btn btn-primary">
+                  <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                  上传素材
+                </button>
+              </div>
+            </div>
+            <div class="media-grid">
+              <div class="media-item">
+                <div class="media-preview" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                  <svg viewBox="0 0 24 24" style="fill: rgba(255,255,255,0.8)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+                <div class="media-info">
+                  <div class="media-name">园区全景图.jpg</div>
+                  <div class="media-meta">1920x1080 · 2.4MB</div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="media-preview" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                  <svg viewBox="0 0 24 24" style="fill: rgba(255,255,255,0.8)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+                <div class="media-info">
+                  <div class="media-name">会议室展示.png</div>
+                  <div class="media-meta">1280x720 · 1.8MB</div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="media-preview" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                  <svg viewBox="0 0 24 24" style="fill: rgba(255,255,255,0.8)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+                <div class="media-info">
+                  <div class="media-name">产品介绍视频.mp4</div>
+                  <div class="media-meta">1920x1080 · 45MB</div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="media-preview" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                  <svg viewBox="0 0 24 24" style="fill: rgba(255,255,255,0.8)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+                <div class="media-info">
+                  <div class="media-name">企业logo.png</div>
+                  <div class="media-meta">500x500 · 256KB</div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="media-preview" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                  <svg viewBox="0 0 24 24" style="fill: rgba(255,255,255,0.8)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+                <div class="media-info">
+                  <div class="media-name">活动banner.jpg</div>
+                  <div class="media-meta">1920x400 · 1.2MB</div>
+                </div>
+              </div>
+              <div class="media-item">
+                <div class="media-preview" style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+                  <svg viewBox="0 0 24 24" style="fill: rgba(255,255,255,0.8)"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                </div>
+                <div class="media-info">
+                  <div class="media-name">团队合影.png</div>
+                  <div class="media-meta">2400x1600 · 3.5MB</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  
+  <script>
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+      document.getElementById('tab-' + tabName).classList.add('active');
+    }
+  </script>
+</body>
+</html>
